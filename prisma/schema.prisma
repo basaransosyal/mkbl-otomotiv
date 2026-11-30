@@ -134,6 +134,7 @@ model SiteSettings {
   heroTitle           String   @default("Bindiğin Gibi Değil. MKBL Karea Fit")
   heroSubtitle        String   @default("Var olan bir sınıftan değil, yeni bir sınıfın ilki. %100 elektrikli Karea Fit, bugün şehir hayatına tam uyum sağlamak için tasarlandı.")
   heroBadge           String   @default("MKBL Otomotiv Güvencesiyle %100 Elektrikli")
+  heroPriceLabel      String   @default("Başlangıç Fiyatı")
   ctaButtonText       String   @default("Test Sürüşü Randevusu Al")
   ctaButtonUrl        String   @default("/models/karea-fit")
 

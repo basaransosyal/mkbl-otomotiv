@@ -133,7 +133,12 @@ export default function HomeClient({ initialVehicles, initialSettings }: HomeCli
                     {/* Clean Price Badge Box Below Car */}
                     <div className="p-3.5 rounded-2xl bg-[#091122]/95 backdrop-blur-md border border-blue-500/30 flex items-center justify-between">
                       <div className="text-left">
-                        <div className="text-[10px] uppercase font-semibold text-blue-400">{activeVehicle.name} - Başlangıç Fiyatı</div>
+                        <div className="text-[10px] uppercase font-semibold text-blue-400">
+                          {activeVehicle.name}
+                          {(settings.heroPriceLabel ?? 'Başlangıç Fiyatı').trim()
+                            ? ` - ${(settings.heroPriceLabel ?? 'Başlangıç Fiyatı').trim()}`
+                            : ''}
+                        </div>
                         <div className="text-xl font-bold text-white font-['Outfit']">
                           ₺{activeVehicle.price.toLocaleString('tr-TR')}
                         </div>
@@ -195,7 +200,12 @@ export default function HomeClient({ initialVehicles, initialSettings }: HomeCli
                   {/* Clean Price Badge Box Below Car */}
                   <div className="p-4 rounded-2xl bg-[#091122]/95 backdrop-blur-md border border-blue-500/30 flex items-center justify-between">
                     <div>
-                      <div className="text-[10px] uppercase font-semibold text-blue-400">{activeVehicle.name} - Başlangıç Fiyatı</div>
+                      <div className="text-[10px] uppercase font-semibold text-blue-400">
+                        {activeVehicle.name}
+                        {(settings.heroPriceLabel ?? 'Başlangıç Fiyatı').trim()
+                          ? ` - ${(settings.heroPriceLabel ?? 'Başlangıç Fiyatı').trim()}`
+                          : ''}
+                      </div>
                       <div className="text-xl font-bold text-white font-['Outfit']">
                         ₺{activeVehicle.price.toLocaleString('tr-TR')}
                       </div>

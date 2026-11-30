@@ -19,7 +19,7 @@ const sanitizeBodyForPrisma = (body: Record<string, any>) => {
     'siteName', 'phone', 'email', 'address', 'workingHours', 'copyrightText',
     'facebookUrl', 'instagramUrl', 'linkedinUrl', 'youtubeUrl',
     'navHomeText', 'navModelsText', 'navServiceText', 'navContactText', 'navCtaButtonText', 'navCtaButtonUrl',
-    'heroTitle', 'heroSubtitle', 'heroBadge', 'ctaButtonText', 'ctaButtonUrl',
+    'heroTitle', 'heroSubtitle', 'heroBadge', 'heroPriceLabel', 'ctaButtonText', 'ctaButtonUrl',
     'footerDescription', 'footerBadge1', 'footerBadge2', 'footerModelLinksTitle', 'footerServicesTitle', 'footerShowroomTitle',
     'footerModelLink1', 'footerModelLink1Url', 'footerModelLink1Active',
     'footerModelLink2', 'footerModelLink2Url', 'footerModelLink2Active',

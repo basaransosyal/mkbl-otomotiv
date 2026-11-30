@@ -461,6 +461,22 @@ export default function AdminSettingsPage() {
                 ></textarea>
               </div>
 
+              <div>
+                <label className="block text-gray-300 font-semibold mb-1">
+                  Fiyat Kartı Etiketi (Örn: Başlangıç Fiyatı)
+                </label>
+                <input
+                  type="text"
+                  value={formData.heroPriceLabel ?? ''}
+                  onChange={(e) => handleChange('heroPriceLabel', e.target.value)}
+                  placeholder="Boş bırakırsanız yalnızca araç adı görünür"
+                  className="w-full bg-[#0D1527] border border-blue-500/20 rounded-xl p-3 text-white focus:outline-none focus:border-blue-500"
+                />
+                <p className="text-[11px] text-gray-400 mt-1">
+                  Ana sayfadaki araç fiyat kutusunun üstünde &quot;Araç Adı - Etiket&quot; şeklinde görünür. Boş bırakırsanız sadece araç adı gösterilir.
+                </p>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-gray-300 font-semibold mb-1">

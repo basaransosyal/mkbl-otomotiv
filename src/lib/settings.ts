@@ -31,6 +31,7 @@ export interface ISiteSettings {
   heroTitle: string;
   heroSubtitle: string;
   heroBadge: string;
+  heroPriceLabel?: string;
   ctaButtonText: string;
   ctaButtonUrl: string;
 
@@ -204,6 +205,7 @@ export const DEFAULT_SITE_SETTINGS: ISiteSettings = {
   heroTitle: 'Bindiğin Gibi Değil. Karea Fit',
   heroSubtitle: 'Var olan bir sınıftan değil, yeni bir sınıfın ilki. %100 elektrikli Karea Fit, bugün şehir hayatına tam uyum sağlamak için tasarlandı.',
   heroBadge: 'MKBL Otomotiv Güvencesiyle %100 Elektrikli',
+  heroPriceLabel: 'Başlangıç Fiyatı',
   ctaButtonText: 'Test Sürüşü Randevusu Al',
   ctaButtonUrl: '/models/karea-fit',
 
