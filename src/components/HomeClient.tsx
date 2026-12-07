@@ -18,12 +18,28 @@ import VehicleGallerySlider from './VehicleGallerySlider';
 import { Vehicle, INITIAL_VEHICLES } from '../lib/data';
 import { ISiteSettings } from '../lib/settings';
 
+interface HomeCustomBlock {
+  id: string;
+  type: string;
+  heading?: string;
+  text?: string;
+  imageUrl?: string;
+  caption?: string;
+  alertTitle?: string;
+  alertText?: string;
+  alertType?: 'info' | 'warning' | 'success';
+  buttonText?: string;
+  buttonUrl?: string;
+  bgTheme?: 'glass' | 'slate' | 'emerald' | 'transparent';
+}
+
 interface HomeClientProps {
   initialVehicles: Vehicle[];
   initialSettings: ISiteSettings;
+  customBlocks?: HomeCustomBlock[];
 }
 
-export default function HomeClient({ initialVehicles, initialSettings }: HomeClientProps) {
+export default function HomeClient({ initialVehicles, initialSettings, customBlocks = [] }: HomeClientProps) {
   const [vehiclesList] = useState<Vehicle[]>(initialVehicles);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [settings] = useState<ISiteSettings>(initialSettings);
@@ -287,7 +303,98 @@ export default function HomeClient({ initialVehicles, initialSettings }: HomeCli
     },
   };
 
-  const sortedSections = Object.values(sectionsMap)
+  const sectionOrderByBuilderType: Record<string, number> = {
+    hero: settings.homeOrderHero ?? 1,
+    gallery360: settings.homeOrderGallery ?? 2,
+    calculator: settings.homeOrderCalculator ?? 3,
+    configurator360: settings.homeOrderConfigurator ?? 4,
+    features: settings.homeOrderFeatures ?? 5,
+  };
+
+  let currentAnchorOrder = 0;
+  const customSectionEntries: { order: number; isVisible: boolean; render: () => React.ReactNode }[] = [];
+
+  customBlocks.forEach((block, idx) => {
+    if (block.type in sectionOrderByBuilderType) {
+      currentAnchorOrder = sectionOrderByBuilderType[block.type];
+      return;
+    }
+
+    const order = currentAnchorOrder + 0.01 * (idx + 1);
+
+    if (block.type === 'image' && block.imageUrl && block.imageUrl.trim() !== '') {
+      customSectionEntries.push({
+        order,
+        isVisible: true,
+        render: () => (
+          <section key={`custom-img-${block.id}`} className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div className="rounded-3xl overflow-hidden border border-blue-500/20 bg-[#080D1A]/80 shadow-2xl">
+              <img
+                src={block.imageUrl}
+                alt={block.caption || 'Kampanya Görseli'}
+                className="w-full h-auto object-cover"
+              />
+              {block.caption && (
+                <p className="py-3 px-4 text-center text-xs text-gray-300">{block.caption}</p>
+              )}
+            </div>
+          </section>
+        ),
+      });
+    } else if (block.type === 'text' && (block.heading || block.text)) {
+      customSectionEntries.push({
+        order,
+        isVisible: true,
+        render: () => (
+          <section key={`custom-text-${block.id}`} className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div className="glass-panel p-6 sm:p-10 rounded-3xl border border-blue-500/20 space-y-3">
+              {block.heading && (
+                <h2 className="text-xl sm:text-3xl font-bold text-white font-['Outfit']">{block.heading}</h2>
+              )}
+              {block.text && (
+                <p className="text-gray-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">{block.text}</p>
+              )}
+            </div>
+          </section>
+        ),
+      });
+    } else if (block.type === 'alert' && (block.alertTitle || block.alertText)) {
+      customSectionEntries.push({
+        order,
+        isVisible: true,
+        render: () => (
+          <section key={`custom-alert-${block.id}`} className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+            <div className="p-5 sm:p-6 rounded-3xl bg-blue-950/50 border border-blue-500/30 space-y-1.5">
+              {block.alertTitle && (
+                <h3 className="text-sm sm:text-base font-bold text-white font-['Outfit']">{block.alertTitle}</h3>
+              )}
+              {block.alertText && (
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">{block.alertText}</p>
+              )}
+            </div>
+          </section>
+        ),
+      });
+    } else if (block.type === 'button' && block.buttonText) {
+      customSectionEntries.push({
+        order,
+        isVisible: true,
+        render: () => (
+          <section key={`custom-btn-${block.id}`} className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 flex justify-center">
+            <Link
+              href={block.buttonUrl || '/contact'}
+              className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 text-white font-bold text-sm px-8 py-4 rounded-2xl hover:shadow-xl hover:shadow-blue-500/30 transition-all"
+            >
+              <span>{block.buttonText}</span>
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          </section>
+        ),
+      });
+    }
+  });
+
+  const sortedSections = [...Object.values(sectionsMap), ...customSectionEntries]
     .filter((sec) => sec.isVisible)
     .sort((a, b) => a.order - b.order);
 

@@ -71,16 +71,38 @@ async function getInitialSettings(): Promise<ISiteSettings> {
   };
 }
 
+async function getHomeCustomBlocks(): Promise<any[]> {
+  try {
+    const customPage = await prisma.customPage.findFirst({
+      where: {
+        isPublished: true,
+        OR: [{ path: '/' }, { slug: 'ana-sayfa' }],
+      },
+    });
+    if (customPage?.blocks) {
+      const parsed = JSON.parse(customPage.blocks);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.warn('SSR home custom blocks fetch fallback:', error);
+  }
+  return [];
+}
+
 export default async function HomePage() {
-  const [initialVehicles, initialSettings] = await Promise.all([
+  const [initialVehicles, initialSettings, customBlocks] = await Promise.all([
     getInitialVehicles(),
     getInitialSettings(),
+    getHomeCustomBlocks(),
   ]);
 
   return (
     <HomeClient
       initialVehicles={initialVehicles}
       initialSettings={initialSettings}
+      customBlocks={customBlocks}
     />
   );
 }
