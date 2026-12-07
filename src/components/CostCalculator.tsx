@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { PiggyBank, Plug, Fuel, Zap, Edit2 } from 'lucide-react';
 import { ISiteSettings } from '@/lib/settings';
+import { getClientSettings } from '@/lib/clientCache';
 
 interface CostCalculatorProps {
   initialSettings?: Partial<ISiteSettings>;
@@ -27,19 +28,16 @@ export default function CostCalculator({ initialSettings }: CostCalculatorProps)
 
   useEffect(() => {
     // 1. Fetch site settings for title and custom consumptions
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          if (data.calcTitle) setCalcTitle(data.calcTitle);
-          if (data.calcSubtitle) setCalcSubtitle(data.calcSubtitle);
-          if (data.defaultEvConsump) setEvConsump(data.defaultEvConsump);
-          if (data.defaultGasConsump) setGasConsump(data.defaultGasConsump);
-          if (data.defaultElectricityRate) setElectricityInput(String(data.defaultElectricityRate));
-          if (data.defaultGasPrice) setGasInput(String(data.defaultGasPrice));
-        }
-      })
-      .catch((err) => console.log('Cost calculator settings fetch error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        if (data.calcTitle) setCalcTitle(data.calcTitle);
+        if (data.calcSubtitle) setCalcSubtitle(data.calcSubtitle);
+        if (data.defaultEvConsump) setEvConsump(data.defaultEvConsump);
+        if (data.defaultGasConsump) setGasConsump(data.defaultGasConsump);
+        if (data.defaultElectricityRate) setElectricityInput(String(data.defaultElectricityRate));
+        if (data.defaultGasPrice) setGasInput(String(data.defaultGasPrice));
+      }
+    });
 
     // 2. Fetch daily live fuel & electricity rates from API
     fetch('/api/fuel-rates')

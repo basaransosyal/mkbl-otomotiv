@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Phone, Mail, Clock, ShieldCheck, ChevronRight, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { ISiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/settings';
+import { getClientSettings, invalidateClientSettingsCache } from '@/lib/clientCache';
 import LegalModal from '@/components/LegalModal';
 
 export default function Footer() {
@@ -16,20 +17,19 @@ export default function Footer() {
   });
 
   useEffect(() => {
-    const loadSettings = () => {
-      fetch('/api/settings')
-        .then((res) => res.json())
-        .then((data) => {
-          if (data && typeof data === 'object') {
-            setSettings((prev) => ({ ...prev, ...data }));
-          }
-        })
-        .catch((err) => console.error('Footer settings fetch error:', err));
+    const loadSettings = (force = false) => {
+      if (force) invalidateClientSettingsCache();
+      getClientSettings(force).then((data) => {
+        if (data) {
+          setSettings((prev) => ({ ...prev, ...data }));
+        }
+      });
     };
 
     loadSettings();
-    window.addEventListener('siteSettingsUpdated', loadSettings);
-    return () => window.removeEventListener('siteSettingsUpdated', loadSettings);
+    const handleUpdated = () => loadSettings(true);
+    window.addEventListener('siteSettingsUpdated', handleUpdated);
+    return () => window.removeEventListener('siteSettingsUpdated', handleUpdated);
   }, []);
 
   const openLegalModal = (title: string, content: string) => {

@@ -40,6 +40,16 @@ export default function Vehicle360Viewer({ vehicle, colors: customColors, onColo
 
   const angleImages = rawAngleImages.length > 0 ? rawAngleImages : ['/images/karea_official_hero.jpg'];
   const totalAngles = angleImages.length;
+  const angleKey = angleImages.join('|');
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || angleImages.length <= 1) return;
+    angleImages.forEach((src) => {
+      const img = new window.Image();
+      img.src = src;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [angleKey]);
 
   useEffect(() => {
     setImageError(false);

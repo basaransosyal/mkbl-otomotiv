@@ -15,6 +15,7 @@ import {
   FileCheck
 } from 'lucide-react';
 import { ISiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/settings';
+import { getClientSettings } from '@/lib/clientCache';
 
 export interface CookiePreferences {
   necessary: boolean;
@@ -58,14 +59,11 @@ export default function CookieConsentBanner() {
   const [preferences, setPreferences] = useState<CookiePreferences>(DEFAULT_PREFERENCES);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings((prev) => ({ ...prev, ...data }));
-        }
-      })
-      .catch((err) => console.log('Cookie settings fetch error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        setSettings((prev) => ({ ...prev, ...data }));
+      }
+    });
   }, []);
 
   useEffect(() => {

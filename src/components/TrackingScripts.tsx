@@ -3,19 +3,17 @@
 import React, { useEffect, useState } from 'react';
 import Script from 'next/script';
 import { ISiteSettings } from '@/lib/settings';
+import { getClientSettings } from '@/lib/clientCache';
 
 export default function TrackingScripts() {
   const [settings, setSettings] = useState<ISiteSettings | null>(null);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings(data);
-        }
-      })
-      .catch((err) => console.error('Tracking scripts settings error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        setSettings(data);
+      }
+    });
   }, []);
 
   if (!settings) return null;

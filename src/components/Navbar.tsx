@@ -8,6 +8,7 @@ import { Menu, X, ShieldCheck, ChevronRight, ChevronDown, Car } from 'lucide-rea
 import TestDriveModal from './TestDriveModal';
 import { Vehicle } from '@/lib/data';
 import { ISiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/settings';
+import { getClientSettings, getClientVehicles } from '@/lib/clientCache';
 
 export default function Navbar() {
   const [settings, setSettings] = useState<ISiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -33,14 +34,11 @@ export default function Navbar() {
   };
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings((prev) => ({ ...prev, ...data }));
-        }
-      })
-      .catch((err) => console.log('Navbar settings fetch error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        setSettings((prev) => ({ ...prev, ...data }));
+      }
+    });
   }, [pathname]);
 
   useEffect(() => {
@@ -56,14 +54,11 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    fetch('/api/vehicles')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          setVehicles(data);
-        }
-      })
-      .catch((err) => console.log('Vehicles fetch error:', err));
+    getClientVehicles().then((data) => {
+      if (Array.isArray(data)) {
+        setVehicles(data);
+      }
+    });
   }, [pathname]);
 
   // Only published vehicles appear in the public dropdown

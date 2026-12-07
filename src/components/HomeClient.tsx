@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -24,30 +24,10 @@ interface HomeClientProps {
 }
 
 export default function HomeClient({ initialVehicles, initialSettings }: HomeClientProps) {
-  const [vehiclesList, setVehiclesList] = useState<Vehicle[]>(initialVehicles);
+  const [vehiclesList] = useState<Vehicle[]>(initialVehicles);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
-  const [settings, setSettings] = useState<ISiteSettings>(initialSettings);
+  const [settings] = useState<ISiteSettings>(initialSettings);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/vehicles', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setVehiclesList(data);
-        }
-      })
-      .catch((err) => console.log('Vehicles fetch error:', err));
-
-    fetch('/api/settings', { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings((prev) => ({ ...prev, ...data }));
-        }
-      })
-      .catch((err) => console.log('Settings fetch error:', err));
-  }, []);
 
   // Filter vehicles allowed to show on the homepage
   const homepageVehicles = vehiclesList.filter(

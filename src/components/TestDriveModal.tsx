@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Calendar, Clock, Car, User, Phone, Mail, CheckCircle } from 'lucide-react';
 import ConsentModal from './ConsentModal';
 import { DEFAULT_SITE_SETTINGS } from '@/lib/settings';
+import { getClientSettings, getClientVehicles } from '@/lib/clientCache';
 import { getAttributionData, pushDataLayerEvent } from './AttributionTracker';
 
 interface TestDriveModalProps {
@@ -60,29 +61,23 @@ export default function TestDriveModal({
   const maxDateStr = maxDateObj.toISOString().split('T')[0];
 
   useEffect(() => {
-    // Fetch Settings
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data) {
-          if (data.consentExplicitText) setExplicitText(data.consentExplicitText);
-          if (data.consentCommercialText) setCommercialText(data.consentCommercialText);
-          if (data.testDriveFormBadge) setFormBadge(data.testDriveFormBadge);
-          if (data.testDriveFormTitle) setFormTitle(data.testDriveFormTitle);
-          if (data.testDriveFormSubtitle) setFormSubtitle(data.testDriveFormSubtitle);
-          if (data.testDriveFormButtonText) setButtonText(data.testDriveFormButtonText);
-        }
-      })
-      .catch((err) => console.error('Fetch consent settings error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        if (data.consentExplicitText) setExplicitText(data.consentExplicitText);
+        if (data.consentCommercialText) setCommercialText(data.consentCommercialText);
+        if (data.testDriveFormBadge) setFormBadge(data.testDriveFormBadge);
+        if (data.testDriveFormTitle) setFormTitle(data.testDriveFormTitle);
+        if (data.testDriveFormSubtitle) setFormSubtitle(data.testDriveFormSubtitle);
+        if (data.testDriveFormButtonText) setButtonText(data.testDriveFormButtonText);
+      }
+    });
 
     // Fetch Vehicles for dropdown (Only Published & STOKTA)
-    fetch('/api/vehicles')
-      .then((res) => res.json())
-      .then((vehicles) => {
-        if (Array.isArray(vehicles)) {
-          const publishedInStock = vehicles.filter(
-            (v: any) => v.isPublished !== false && v.stockStatus === 'STOKTA'
-          );
+    getClientVehicles().then((vehicles) => {
+      if (Array.isArray(vehicles)) {
+        const publishedInStock = vehicles.filter(
+          (v: any) => v.isPublished !== false && v.stockStatus === 'STOKTA'
+        );
           setAvailableVehicles(publishedInStock);
           if (publishedInStock.length > 0 && !preselectedVehicleName) {
             setVehicleName(publishedInStock[0].name);
