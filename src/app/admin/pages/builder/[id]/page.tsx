@@ -16,6 +16,7 @@ import {
   GripVertical,
   Type,
   Image as ImageIcon,
+  Upload,
   Building2,
   AlertTriangle,
   Link2,
@@ -166,6 +167,31 @@ export default function VisualPageBuilder() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState('');
+
+  const handleBlockImageUpload = async (blockId: string, file: File) => {
+    setIsUploadingImage(true);
+    setImageUploadError('');
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) {
+        setImageUploadError(data.error || 'Görsel yüklenirken hata oluştu.');
+        return;
+      }
+      updateBlock(blockId, { imageUrl: data.url });
+    } catch (err) {
+      setImageUploadError('Sunucuya bağlanılamadı, tekrar deneyin.');
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
 
   // Mouse Drag and Drop State
   const [draggedBlockIndex, setDraggedBlockIndex] = useState<number | null>(null);
@@ -1395,7 +1421,7 @@ export default function VisualPageBuilder() {
                             </div>
                           ) : (
                             <div className="p-8 text-center bg-black/30 rounded-2xl border border-dashed border-slate-700 text-xs text-gray-400">
-                              Görsel URL'si ekleyin
+                              Sağ panelden görsel yükleyin veya URL ekleyin
                             </div>
                           )}
                           {block.caption && (
@@ -1960,11 +1986,35 @@ export default function VisualPageBuilder() {
               {activeBlock.type === 'image' && (
                 <>
                   <div>
+                    <label className="block text-gray-400 text-[10px] mb-1.5">Bilgisayardan Görsel Yükle:</label>
+                    <label className={`flex items-center justify-center space-x-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-blue-500/50 bg-blue-950/30 hover:bg-blue-900/40 text-blue-300 text-xs font-bold transition-all cursor-pointer ${isUploadingImage ? 'opacity-60 pointer-events-none' : ''}`}>
+                      <Upload className="w-4 h-4" />
+                      <span>{isUploadingImage ? 'Görsel Yükleniyor...' : 'Görsel Seç & Yükle'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={isUploadingImage}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            handleBlockImageUpload(activeBlock.id, file);
+                            e.target.value = '';
+                          }
+                        }}
+                      />
+                    </label>
+                    {imageUploadError && (
+                      <p className="text-[11px] text-rose-400 mt-1">{imageUploadError}</p>
+                    )}
+                  </div>
+                  <div>
                     <label className="block text-gray-400 text-[10px] mb-1">Görsel URL Adresi:</label>
                     <input
                       type="text"
                       value={activeBlock.imageUrl || ''}
                       onChange={(e) => updateBlock(activeBlock.id, { imageUrl: e.target.value })}
+                      placeholder="/uploads/... veya https://..."
                       className="w-full bg-[#060A14] border border-slate-700 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-blue-500"
                     />
                   </div>
