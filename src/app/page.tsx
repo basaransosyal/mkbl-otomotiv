@@ -79,8 +79,8 @@ async function getHomeCustomBlocks(): Promise<any[]> {
         OR: [{ path: '/' }, { slug: 'ana-sayfa' }],
       },
     });
-    if (customPage?.blocks) {
-      const parsed = JSON.parse(customPage.blocks);
+    if (customPage?.content) {
+      const parsed = JSON.parse(customPage.content);
       if (Array.isArray(parsed)) {
         return parsed;
       }
