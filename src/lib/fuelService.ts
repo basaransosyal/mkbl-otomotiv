@@ -139,8 +139,8 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
   let epiasFlow: 'ACTIVE' | 'ERROR' | 'OFF' = isEpiasActive ? 'ERROR' : 'OFF';
 
   // 1 & 2. Fetch CollectAPI and EPİAŞ in parallel if active
-  const collectPromise = (async () => {
-    if (!isCollectApiActive) return;
+  const collectPromise = (async (): Promise<{ price: number; flow: 'ACTIVE' | 'ERROR' | 'OFF' }> => {
+    if (!isCollectApiActive) return { price: defaultGasPrice, flow: 'OFF' };
     const collectApiKey = dbSettings?.collectApiKey || store.collectApiKey || process.env.COLLECT_API_KEY || '';
     if (collectApiKey && collectApiKey.trim().length > 5) {
       try {
@@ -162,32 +162,34 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
           if (data?.success && Array.isArray(data.result) && data.result.length > 0) {
             const parsed = parseFloat(String(data.result[0].benzin || data.result[0].gasoline).replace(',', '.'));
             if (!isNaN(parsed) && parsed > 10) {
-              liveGasPrice = parsed;
-              collectApiFlow = 'ACTIVE'; // GREEN LIGHT
+              return { price: parsed, flow: 'ACTIVE' };
             }
           }
         }
       } catch (e) {
-        collectApiFlow = 'ERROR'; // RED LIGHT - Fallback to defaultGasPrice
+        return { price: defaultGasPrice, flow: 'ERROR' };
       }
     }
+    return { price: defaultGasPrice, flow: 'ERROR' };
   })();
 
-  const epiasPromise = (async () => {
-    if (!isEpiasActive) return;
+  const epiasPromise = (async (): Promise<{ rate: number; flow: 'ACTIVE' | 'ERROR' | 'OFF' }> => {
+    if (!isEpiasActive) return { rate: defaultEvRate, flow: 'OFF' };
     const epiasUser = dbSettings?.epiasUser || store.epiasUser || 'mkblsosyal@gmail.com';
     const epiasPass = dbSettings?.epiasPass || store.epiasPass || 'Basaran+2026';
     const epiasApiKey = dbSettings?.epiasApiKey || store.epiasApiKey || '';
     const epiasResult = await fetchEpiasRate(epiasUser, epiasPass, epiasApiKey);
     if (epiasResult.isSuccess) {
-      liveEvRate = epiasResult.rate;
-      epiasFlow = 'ACTIVE'; // GREEN LIGHT
-    } else {
-      epiasFlow = 'ERROR'; // RED LIGHT - Fallback to defaultEvRate
+      return { rate: epiasResult.rate, flow: 'ACTIVE' };
     }
+    return { rate: defaultEvRate, flow: 'ERROR' };
   })();
 
-  await Promise.all([collectPromise, epiasPromise]);
+  const [collectOutcome, epiasOutcome] = await Promise.all([collectPromise, epiasPromise]);
+  liveGasPrice = collectOutcome.price;
+  collectApiFlow = collectOutcome.flow;
+  liveEvRate = epiasOutcome.rate;
+  epiasFlow = epiasOutcome.flow;
 
   const isLiveSuccess = (isCollectApiActive && collectApiFlow === 'ACTIVE') || (isEpiasActive && epiasFlow === 'ACTIVE');
 
