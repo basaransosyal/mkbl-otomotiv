@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const forceRefresh = searchParams.get('refresh') === 'true';
-    const data = await getLiveFuelAndElectricityRates(forceRefresh || true);
+    const data = await getLiveFuelAndElectricityRates(forceRefresh);
     return NextResponse.json(data);
   } catch (error) {
     console.error('Fetch fuel rates API error:', error);

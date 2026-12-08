@@ -60,6 +60,7 @@ import VehicleGallerySlider from '../../../../../components/VehicleGallerySlider
 import Vehicle360Viewer from '../../../../../components/Vehicle360Viewer';
 import { INITIAL_VEHICLES } from '../../../../../lib/data';
 import { ISiteSettings, DEFAULT_SITE_SETTINGS } from '../../../../../lib/settings';
+import { getClientSettings, getClientVehicles } from '../../../../../lib/clientCache';
 
 export interface IPageBlock {
   id: string;
@@ -125,25 +126,19 @@ export default function VisualPageBuilder() {
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings((prev) => ({ ...prev, ...data }));
-        }
-      })
-      .catch((err) => console.log('Builder settings fetch error:', err));
+    getClientSettings().then((data) => {
+      if (data) {
+        setSettings((prev) => ({ ...prev, ...data }));
+      }
+    });
   }, []);
 
   useEffect(() => {
-    fetch('/api/vehicles')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setVehiclesList(data);
-        }
-      })
-      .catch((err) => console.log('Builder vehicles fetch error:', err));
+    getClientVehicles().then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setVehiclesList(data);
+      }
+    });
   }, []);
 
   const currentPath = pageData?.path || '';

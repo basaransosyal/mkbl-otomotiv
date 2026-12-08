@@ -14,11 +14,14 @@ export interface LiveFuelData {
   syncTimeInfo: string;
 }
 
-// Memory Store
+// Memory Store (6-hour TTL)
 let cachedFuelData: LiveFuelData | null = null;
+let cachedFuelAt = 0;
+const FUEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export function clearFuelServiceCache() {
   cachedFuelData = null;
+  cachedFuelAt = 0;
 }
 
 /**
@@ -108,7 +111,7 @@ async function fetchEpiasRate(user: string, pass: string, apiKey?: string): Prom
  * Fuel & Electricity Rates Service supporting ON/OFF API Toggles & Admin Manual Defaults
  */
 export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = false): Promise<LiveFuelData> {
-  if (!forceRefresh && cachedFuelData) {
+  if (!forceRefresh && cachedFuelData && Date.now() - cachedFuelAt < FUEL_CACHE_TTL_MS) {
     return cachedFuelData;
   }
 
@@ -135,8 +138,9 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
   let collectApiFlow: 'ACTIVE' | 'ERROR' | 'OFF' = isCollectApiActive ? 'ERROR' : 'OFF';
   let epiasFlow: 'ACTIVE' | 'ERROR' | 'OFF' = isEpiasActive ? 'ERROR' : 'OFF';
 
-  // 1. Fetch CollectAPI Gasoline if ON
-  if (isCollectApiActive) {
+  // 1 & 2. Fetch CollectAPI and EPİAŞ in parallel if active
+  const collectPromise = (async () => {
+    if (!isCollectApiActive) return;
     const collectApiKey = dbSettings?.collectApiKey || store.collectApiKey || process.env.COLLECT_API_KEY || '';
     if (collectApiKey && collectApiKey.trim().length > 5) {
       try {
@@ -167,10 +171,10 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
         collectApiFlow = 'ERROR'; // RED LIGHT - Fallback to defaultGasPrice
       }
     }
-  }
+  })();
 
-  // 2. Fetch EPİAŞ Electricity if ON (PDF CAS TGT Spec)
-  if (isEpiasActive) {
+  const epiasPromise = (async () => {
+    if (!isEpiasActive) return;
     const epiasUser = dbSettings?.epiasUser || store.epiasUser || 'mkblsosyal@gmail.com';
     const epiasPass = dbSettings?.epiasPass || store.epiasPass || 'Basaran+2026';
     const epiasApiKey = dbSettings?.epiasApiKey || store.epiasApiKey || '';
@@ -181,7 +185,9 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
     } else {
       epiasFlow = 'ERROR'; // RED LIGHT - Fallback to defaultEvRate
     }
-  }
+  })();
+
+  await Promise.all([collectPromise, epiasPromise]);
 
   const isLiveSuccess = (isCollectApiActive && collectApiFlow === 'ACTIVE') || (isEpiasActive && epiasFlow === 'ACTIVE');
 
@@ -197,6 +203,7 @@ export async function getLiveFuelAndElectricityRates(forceRefresh: boolean = fal
     gasolineSource: collectApiFlow === 'ACTIVE' ? 'CollectAPI Antalya Benzin Pompa Fiyatı' : 'Admin Paneli Tanımlı Benzin Litre Fiyatı',
     syncTimeInfo: isLiveSuccess ? 'Canlı API Akışı Sağlanıyor' : 'Varsayılan Sabit Fiyatlar Kullanılıyor',
   };
+  cachedFuelAt = Date.now();
 
   return cachedFuelData;
 }
