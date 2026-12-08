@@ -332,7 +332,7 @@ export default function HomeClient({ initialVehicles, initialSettings, customBlo
               <img
                 src={block.imageUrl}
                 alt={block.caption || 'Kampanya Görseli'}
-                className="w-full h-auto object-cover"
+                className="w-full h-auto block"
               />
               {block.caption && (
                 <p className="py-3 px-4 text-center text-xs text-gray-300">{block.caption}</p>

@@ -353,7 +353,7 @@ export default async function CustomDynamicPage({ params }: PageProps) {
                         <img
                           src={block.imageUrl}
                           alt={block.caption || page.title}
-                          className="w-full h-auto object-cover max-h-[500px]"
+                          className="w-full h-auto block"
                         />
                       </div>
                       {block.caption && (

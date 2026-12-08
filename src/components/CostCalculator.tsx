@@ -23,11 +23,8 @@ export default function CostCalculator({ initialSettings }: CostCalculatorProps)
   const [evConsump, setEvConsump] = useState(7.4);
   const [gasConsump, setGasConsump] = useState(7.5);
 
-  // Live rates info
-  const [liveDataInfo, setLiveDataInfo] = useState<{ isLive: boolean; lastUpdated: string; sourceName: string } | null>(null);
-
   useEffect(() => {
-    // 1. Fetch site settings for title and custom consumptions
+    // Fetch site settings for title and custom consumptions/tariffs
     getClientSettings().then((data) => {
       if (data) {
         if (data.calcTitle) setCalcTitle(data.calcTitle);
@@ -38,22 +35,6 @@ export default function CostCalculator({ initialSettings }: CostCalculatorProps)
         if (data.defaultGasPrice) setGasInput(String(data.defaultGasPrice));
       }
     });
-
-    // 2. Fetch daily live fuel & electricity rates from API
-    fetch('/api/fuel-rates')
-      .then((res) => res.json())
-      .then((fuelData) => {
-        if (fuelData && typeof fuelData === 'object') {
-          if (fuelData.electricityRate) setElectricityInput(String(fuelData.electricityRate));
-          if (fuelData.gasolinePrice) setGasInput(String(fuelData.gasolinePrice));
-          setLiveDataInfo({
-            isLive: fuelData.isLive,
-            lastUpdated: fuelData.lastUpdated,
-            sourceName: fuelData.sourceName,
-          });
-        }
-      })
-      .catch((err) => console.log('Live fuel rates fetch error:', err));
   }, []);
 
   // Parse numeric values (support both comma and dot)
@@ -217,35 +198,14 @@ export default function CostCalculator({ initialSettings }: CostCalculatorProps)
               </div>
             </div>
 
-            {/* LIVE DATA HEADER & EDITABLE PRICE INPUTS FOR ELECTRICITY & GASOLINE */}
+            {/* EDITABLE PRICE INPUTS FOR ELECTRICITY & GASOLINE */}
             <div className="space-y-2">
               <div className="flex items-center justify-between px-1">
-                <div className="flex items-center space-x-2">
-                  {liveDataInfo?.isLive ? (
-                    <>
-                      <span className="relative flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                      </span>
-                      <span className="text-[11px] font-bold text-emerald-400 tracking-wide uppercase">
-                        Güncel Canlı Piyasa Verileri
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="relative flex h-2.5 w-2.5">
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
-                      </span>
-                      <span className="text-[11px] font-bold text-rose-500 tracking-wide uppercase">
-                        Güncel Piyasa Verileri (Deaktif - Veri Güncel Değildir)
-                      </span>
-                    </>
-                  )}
-                </div>
+                <span className="text-[11px] font-bold text-blue-400 tracking-wide uppercase">
+                  Birim Fiyatlar (Düzenlenebilir)
+                </span>
                 <span className="text-[10px] text-gray-400 italic">
-                  {liveDataInfo?.isLive
-                    ? `Son Güncelleme: ${liveDataInfo?.lastUpdated || new Date().toLocaleDateString('tr-TR')}`
-                    : 'Varsayılan Sabit Tarifeler'}
+                  Admin Tanımlı Varsayılan Tarifeler
                 </span>
               </div>
 

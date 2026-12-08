@@ -1409,10 +1409,10 @@ export default function VisualPageBuilder() {
 
                       {/* TYPE: IMAGE */}
                       {block.type === 'image' && (
-                        <div className="space-y-2 pr-24">
+                        <div className="space-y-2">
                           {block.imageUrl ? (
-                            <div className="overflow-hidden rounded-2xl border border-slate-700/60 max-h-80">
-                              <img src={block.imageUrl} alt="Visual" className="w-full h-auto object-cover" />
+                            <div className="overflow-hidden rounded-2xl border border-slate-700/60">
+                              <img src={block.imageUrl} alt="Visual" className="w-full h-auto block" />
                             </div>
                           ) : (
                             <div className="p-8 text-center bg-black/30 rounded-2xl border border-dashed border-slate-700 text-xs text-gray-400">

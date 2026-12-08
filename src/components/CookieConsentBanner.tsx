@@ -113,6 +113,7 @@ export default function CookieConsentBanner() {
           preferences: updatedPreferences,
         })
       );
+      window.dispatchEvent(new Event('cookieConsentUpdated'));
     } catch (e) {
       console.warn('LocalStorage cookie error:', e);
     }
