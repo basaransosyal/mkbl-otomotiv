@@ -56,8 +56,10 @@ export default function VehicleGallerySlider({
   }, [vehicleId]);
 
   useEffect(() => {
-    fetchSlides();
-  }, [fetchSlides]);
+    if (!initialSlides || initialSlides.length === 0) {
+      fetchSlides();
+    }
+  }, [fetchSlides, initialSlides]);
 
   // Next & Prev slide handlers
   const handleNext = useCallback(() => {

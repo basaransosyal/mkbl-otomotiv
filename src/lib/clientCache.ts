@@ -11,6 +11,13 @@ let vehiclesFetchedAt = 0;
 
 const CACHE_TTL_MS = 30_000;
 
+export function primeClientSettingsCache(settings: ISiteSettings) {
+  if (!settingsCache) {
+    settingsCache = settings;
+    settingsFetchedAt = Date.now();
+  }
+}
+
 export function invalidateClientSettingsCache() {
   settingsCache = null;
   settingsPromise = null;

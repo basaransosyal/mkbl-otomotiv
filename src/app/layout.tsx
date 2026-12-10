@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { Inter, Outfit } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import TrackingScripts from '@/components/TrackingScripts';
-import CookieConsentBanner from '@/components/CookieConsentBanner';
-import WhatsAppWidget from '@/components/WhatsAppWidget';
-import MaintenanceScreen from '@/components/MaintenanceScreen';
 import AttributionTracker from '@/components/AttributionTracker';
+import PublicShell from '@/components/PublicShell';
 import { prisma } from '@/lib/prisma';
-import { DEFAULT_SITE_SETTINGS } from '@/lib/settings';
+import { DEFAULT_SITE_SETTINGS, ISiteSettings } from '@/lib/settings';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -100,35 +95,16 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const headersList = headers();
-  const pathname = headersList.get('x-pathname') || '';
-  const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api');
-
-  let isMaintenance = false;
-  let settingsData: any = null;
+  let mergedSettings: ISiteSettings = DEFAULT_SITE_SETTINGS;
 
   try {
-    settingsData = await prisma.siteSettings.findFirst();
-    if (settingsData && settingsData.isMaintenanceMode) {
-      isMaintenance = true;
+    const settingsData = await prisma.siteSettings.findFirst();
+    if (settingsData) {
+      const serialized = JSON.parse(JSON.stringify(settingsData));
+      mergedSettings = { ...DEFAULT_SITE_SETTINGS, ...serialized };
     }
   } catch (e) {
-    console.error('Fetch maintenance mode error:', e);
-  }
-
-  // IF MAINTENANCE MODE IS ACTIVE AND USER IS VISITING PUBLIC SITE
-  if (isMaintenance && !isAdminRoute) {
-    const activeSettings = { ...DEFAULT_SITE_SETTINGS, ...(settingsData || {}) };
-    return (
-      <html lang="tr" className={`dark ${inter.variable} ${outfit.variable}`}>
-        <head>
-          <title>{activeSettings.maintenanceTitle || 'Sitemiz Bakımdadır'} | MKBL Otomotiv</title>
-        </head>
-        <body className="bg-[#050A16] text-gray-100 antialiased font-sans">
-          <MaintenanceScreen settings={activeSettings} />
-        </body>
-      </html>
-    );
+    console.error('Fetch settings error:', e);
   }
 
   const jsonLd = {
@@ -172,9 +148,6 @@ export default async function RootLayout({
   return (
     <html lang="tr" className={`dark ${inter.variable} ${outfit.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
         <meta name="google-site-verification" content="xvfBxviX8tw5rzOJuUGr42nw5tqFS9UhDv2v4wESFIc" />
         <meta name="facebook-domain-verification" content="y8azm4d5yzp6lx3g0fmxh4oenaiuft" />
         <TrackingScripts />
@@ -185,13 +158,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-[#0B0F17] text-gray-100 antialiased selection:bg-[#00F0FF] selection:text-black">
         <AttributionTracker />
-        <div className="flex min-h-screen flex-col justify-between">
-          {!isAdminRoute && <Navbar />}
-          <main className="flex-grow">{children}</main>
-          {!isAdminRoute && <Footer />}
-          {!isAdminRoute && <CookieConsentBanner />}
-          {!isAdminRoute && <WhatsAppWidget />}
-        </div>
+        <PublicShell initialSettings={mergedSettings}>{children}</PublicShell>
       </body>
     </html>
   );

@@ -48,7 +48,7 @@ export default function Footer() {
             
             {/* Brand Info */}
             <div className="lg:col-span-2 space-y-4">
-              <Link href="/" className="inline-block shrink-0">
+              <Link prefetch={false} href="/" className="inline-block shrink-0">
                 <div className="h-10 w-auto flex items-center shrink-0">
                   <Image
                     src="/images/logo.png"
@@ -111,7 +111,7 @@ export default function Footer() {
               <ul className="space-y-2.5 text-xs">
                 {settings.footerModelLink1Active !== false && (
                   <li>
-                    <Link href={settings.footerModelLink1Url !== undefined ? settings.footerModelLink1Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1 font-semibold text-white">
+                    <Link prefetch={false} href={settings.footerModelLink1Url !== undefined ? settings.footerModelLink1Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1 font-semibold text-white">
                       <ChevronRight className="w-3 h-3 text-blue-400" />
                       <span>{settings.footerModelLink1 || 'Karea Fit (Teknik Özellikler)'}</span>
                     </Link>
@@ -119,7 +119,7 @@ export default function Footer() {
                 )}
                 {settings.footerModelLink2Active !== false && (
                   <li>
-                    <Link href={settings.footerModelLink2Url !== undefined ? settings.footerModelLink2Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1">
+                    <Link prefetch={false} href={settings.footerModelLink2Url !== undefined ? settings.footerModelLink2Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1">
                       <ChevronRight className="w-3 h-3 text-blue-400" />
                       <span>{settings.footerModelLink2 || '360° Renk Seçenekleri'}</span>
                     </Link>
@@ -127,7 +127,7 @@ export default function Footer() {
                 )}
                 {settings.footerModelLink3Active !== false && (
                   <li>
-                    <Link href={settings.footerModelLink3Url !== undefined ? settings.footerModelLink3Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1">
+                    <Link prefetch={false} href={settings.footerModelLink3Url !== undefined ? settings.footerModelLink3Url : '/models/karea-fit'} className="hover:text-blue-400 transition-colors flex items-center space-x-1">
                       <ChevronRight className="w-3 h-3 text-blue-400" />
                       <span>{settings.footerModelLink3 || 'Ev Tipi 220V Şarj Gücü'}</span>
                     </Link>
@@ -144,28 +144,28 @@ export default function Footer() {
               <ul className="space-y-2.5 text-xs">
                 {settings.footerServiceLink1Active !== false && (
                   <li>
-                    <Link href={settings.footerServiceLink1Url !== undefined ? settings.footerServiceLink1Url : '/service'} className="hover:text-blue-400 transition-colors">
+                    <Link prefetch={false} href={settings.footerServiceLink1Url !== undefined ? settings.footerServiceLink1Url : '/service'} className="hover:text-blue-400 transition-colors">
                       {settings.footerServiceLink1 || 'Elektrikli Periyodik Bakım'}
                     </Link>
                   </li>
                 )}
                 {settings.footerServiceLink2Active !== false && (
                   <li>
-                    <Link href={settings.footerServiceLink2Url !== undefined ? settings.footerServiceLink2Url : '/service'} className="hover:text-blue-400 transition-colors">
+                    <Link prefetch={false} href={settings.footerServiceLink2Url !== undefined ? settings.footerServiceLink2Url : '/service'} className="hover:text-blue-400 transition-colors">
                       {settings.footerServiceLink2 || 'LFP Batarya Health Check-up'}
                     </Link>
                   </li>
                 )}
                 {settings.footerServiceLink3Active !== false && (
                   <li>
-                    <Link href={settings.footerServiceLink3Url !== undefined ? settings.footerServiceLink3Url : '/service'} className="hover:text-blue-400 transition-colors">
+                    <Link prefetch={false} href={settings.footerServiceLink3Url !== undefined ? settings.footerServiceLink3Url : '/service'} className="hover:text-blue-400 transition-colors">
                       {settings.footerServiceLink3 || '220V Şarj Güvenlik Kontrolü'}
                     </Link>
                   </li>
                 )}
                 {settings.footerServiceLink4Active !== false && (
                   <li>
-                    <Link href={settings.footerServiceLink4Url !== undefined ? settings.footerServiceLink4Url : '/contact'} className="hover:text-blue-400 transition-colors">
+                    <Link prefetch={false} href={settings.footerServiceLink4Url !== undefined ? settings.footerServiceLink4Url : '/contact'} className="hover:text-blue-400 transition-colors">
                       {settings.footerServiceLink4 || 'Kepez Showroom & Deneyim'}
                     </Link>
                   </li>

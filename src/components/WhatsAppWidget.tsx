@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle, X, Send, Sparkles, CheckCircle2 } from 'lucide-react';
 import { ISiteSettings } from '@/lib/settings';
+import { getClientSettings, invalidateClientSettingsCache } from '@/lib/clientCache';
 
 export default function WhatsAppWidget() {
   const [settings, setSettings] = useState<ISiteSettings | null>(null);
@@ -10,40 +11,38 @@ export default function WhatsAppWidget() {
   const [message, setMessage] = useState('');
   const [quickOptions, setQuickOptions] = useState<string[]>([]);
 
-  const loadSettings = () => {
-    fetch('/api/settings?t=' + Date.now(), { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data === 'object') {
-          setSettings(data);
-          if (!message) {
-            setMessage(data.whatsappMessage || 'Merhaba! Karea Fit elektrikli araçlar hakkında bilgi almak istiyorum.');
-          }
-          if (data.whatsappQuickOptions) {
-            try {
-              const parsed = typeof data.whatsappQuickOptions === 'string' 
-                ? JSON.parse(data.whatsappQuickOptions) 
-                : data.whatsappQuickOptions;
-              if (Array.isArray(parsed)) setQuickOptions(parsed);
-            } catch (e) {
-              setQuickOptions([
-                '🚗 Karea Fit Test Sürüşü',
-                '💰 Fiyat Teklifi Al',
-                '📍 Showroom Konumu',
-                '🔧 Servis Randevusu',
-              ]);
-            }
+  const loadSettings = (force = false) => {
+    if (force) invalidateClientSettingsCache();
+    getClientSettings(force).then((data) => {
+      if (data && typeof data === 'object') {
+        setSettings(data);
+        if (!message) {
+          setMessage(data.whatsappMessage || 'Merhaba! Karea Fit elektrikli araçlar hakkında bilgi almak istiyorum.');
+        }
+        if (data.whatsappQuickOptions) {
+          try {
+            const parsed = typeof data.whatsappQuickOptions === 'string'
+              ? JSON.parse(data.whatsappQuickOptions)
+              : data.whatsappQuickOptions;
+            if (Array.isArray(parsed)) setQuickOptions(parsed);
+          } catch (e) {
+            setQuickOptions([
+              '🚗 Karea Fit Test Sürüşü',
+              '💰 Fiyat Teklifi Al',
+              '📍 Showroom Konumu',
+              '🔧 Servis Randevusu',
+            ]);
           }
         }
-      })
-      .catch(() => null);
+      }
+    });
   };
 
   useEffect(() => {
     loadSettings();
 
     const handleSettingsUpdated = () => {
-      loadSettings();
+      loadSettings(true);
     };
 
     const handleLivePreview = (e: CustomEvent) => {

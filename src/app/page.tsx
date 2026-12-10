@@ -1,6 +1,6 @@
 import React from 'react';
 import { prisma } from '@/lib/prisma';
-import { getVehiclesStore, normalizeVehiclePrice, Vehicle } from '@/lib/data';
+import { getVehiclesStore, normalizeVehiclePrice, Vehicle, GallerySlideItem, getGallerySlidesStore } from '@/lib/data';
 import { DEFAULT_SITE_SETTINGS, getSiteSettingsStore, ISiteSettings } from '@/lib/settings';
 import HomeClient from '@/components/HomeClient';
 
@@ -91,11 +91,37 @@ async function getHomeCustomBlocks(): Promise<any[]> {
   return [];
 }
 
+async function getInitialGallerySlides(): Promise<GallerySlideItem[]> {
+  try {
+    const slides = await prisma.gallerySlide.findMany({
+      where: { isPublished: true },
+      orderBy: { order: 'asc' },
+    });
+    if (slides && slides.length > 0) {
+      return slides.map((s) => ({
+        id: s.id,
+        vehicleId: s.vehicleId ?? undefined,
+        title: s.title,
+        subtitle: s.subtitle ?? undefined,
+        description: s.description ?? undefined,
+        tagText: s.tagText ?? undefined,
+        imageUrl: s.imageUrl,
+        order: s.order,
+        isPublished: s.isPublished,
+      }));
+    }
+  } catch (error) {
+    console.warn('SSR gallery slides fetch fallback:', error);
+  }
+  return getGallerySlidesStore().filter((s) => s.isPublished !== false);
+}
+
 export default async function HomePage() {
-  const [initialVehicles, initialSettings, customBlocks] = await Promise.all([
+  const [initialVehicles, initialSettings, customBlocks, initialGallerySlides] = await Promise.all([
     getInitialVehicles(),
     getInitialSettings(),
     getHomeCustomBlocks(),
+    getInitialGallerySlides(),
   ]);
 
   return (
@@ -103,6 +129,7 @@ export default async function HomePage() {
       initialVehicles={initialVehicles}
       initialSettings={initialSettings}
       customBlocks={customBlocks}
+      initialGallerySlides={initialGallerySlides}
     />
   );
 }

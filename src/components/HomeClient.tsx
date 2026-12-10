@@ -15,7 +15,7 @@ import TestDriveModal from './TestDriveModal';
 import CostCalculator from './CostCalculator';
 import Vehicle360Viewer from './Vehicle360Viewer';
 import VehicleGallerySlider from './VehicleGallerySlider';
-import { Vehicle, INITIAL_VEHICLES } from '../lib/data';
+import { Vehicle, INITIAL_VEHICLES, GallerySlideItem } from '../lib/data';
 import { ISiteSettings } from '../lib/settings';
 
 interface HomeCustomBlock {
@@ -37,9 +37,15 @@ interface HomeClientProps {
   initialVehicles: Vehicle[];
   initialSettings: ISiteSettings;
   customBlocks?: HomeCustomBlock[];
+  initialGallerySlides?: GallerySlideItem[];
 }
 
-export default function HomeClient({ initialVehicles, initialSettings, customBlocks = [] }: HomeClientProps) {
+export default function HomeClient({
+  initialVehicles,
+  initialSettings,
+  customBlocks = [],
+  initialGallerySlides,
+}: HomeClientProps) {
   const [vehiclesList] = useState<Vehicle[]>(initialVehicles);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [settings] = useState<ISiteSettings>(initialSettings);
@@ -223,7 +229,7 @@ export default function HomeClient({ initialVehicles, initialSettings, customBlo
       isVisible: settings.homeShowGallery !== false,
       render: () => (
         <section key="gallery" className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
-          <VehicleGallerySlider vehicleId={activeVehicle.id} />
+          <VehicleGallerySlider vehicleId={activeVehicle.id} initialSlides={initialGallerySlides} />
         </section>
       ),
     },

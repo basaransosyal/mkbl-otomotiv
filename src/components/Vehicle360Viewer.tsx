@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight, RotateCw, MoveHorizontal, Check, AlertCircle } from 'lucide-react';
 import { Vehicle } from '@/lib/data';
 
@@ -176,14 +175,22 @@ export default function Vehicle360Viewer({ vehicle, colors: customColors, onColo
             </div>
 
             <div className="relative w-full h-full p-1 sm:p-6 flex items-center justify-center">
-              <Image
-                src={angleImages[currentAngleIndex] || angleImages[0]}
-                alt={`Karea Fit - ${currentColor?.name || ''} - Açı ${currentAngleIndex + 1}`}
-                fill
-                className="object-contain p-0.5 sm:p-2 transition-all duration-300 pointer-events-none scale-105 sm:scale-100"
-                priority
-                onError={() => setImageError(true)}
-              />
+              {angleImages.map((imgSrc, idx) => (
+                <img
+                  key={`${selectedColorIndex}-${idx}-${imgSrc}`}
+                  src={imgSrc}
+                  alt={`${vehicle?.name || 'Karea Fit'} - ${currentColor?.name || ''} - Açı ${idx + 1}`}
+                  loading="eager"
+                  decoding="async"
+                  draggable={false}
+                  onError={() => {
+                    if (idx === currentAngleIndex) setImageError(true);
+                  }}
+                  className={`absolute inset-0 w-full h-full object-contain p-1 sm:p-4 pointer-events-none select-none scale-105 sm:scale-100 ${
+                    idx === currentAngleIndex ? 'opacity-100 z-[1]' : 'opacity-0 z-0'
+                  }`}
+                />
+              ))}
             </div>
 
             {totalAngles > 1 && (

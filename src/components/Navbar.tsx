@@ -96,6 +96,7 @@ export default function Navbar() {
               {settings.navHomeActive !== false && (
                 <Link
                   href="/"
+                  prefetch={false}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                     pathname === '/'
                       ? 'bg-blue-600/25 text-blue-400 border border-blue-500/40 shadow-sm shadow-blue-500/20'
@@ -142,6 +143,7 @@ export default function Navbar() {
                             <Link
                               key={v.id}
                               href={`/models/${v.id}`}
+                              prefetch={false}
                               onClick={() => setModelsDropdownOpen(false)}
                               className="flex items-center space-x-3 p-2.5 rounded-xl hover:bg-blue-600/20 hover:border-blue-500/30 border border-transparent transition-all group/item"
                             >
@@ -179,6 +181,7 @@ export default function Navbar() {
               {settings.showServiceModule !== false && settings.navServiceActive !== false && (
                 <Link
                   href="/service"
+                  prefetch={false}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                     pathname === '/service'
                       ? 'bg-blue-600/25 text-blue-400 border border-blue-500/40 shadow-sm shadow-blue-500/20'
@@ -193,6 +196,7 @@ export default function Navbar() {
               {settings.navContactActive !== false && (
                 <Link
                   href="/contact"
+                  prefetch={false}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                     pathname === '/contact'
                       ? 'bg-blue-600/25 text-blue-400 border border-blue-500/40 shadow-sm shadow-blue-500/20'
