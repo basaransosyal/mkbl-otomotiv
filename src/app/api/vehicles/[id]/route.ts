@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVehiclesStore, setVehiclesStore, normalizeVehiclePrice } from '@/lib/data';
+import { invalidateServerVehicles } from '@/lib/serverCache';
 
 export async function GET(
   req: Request,
@@ -83,6 +84,7 @@ export async function PUT(
           showOnHomepage: body.showOnHomepage !== undefined ? body.showOnHomepage : true,
         },
       });
+      invalidateServerVehicles();
       return NextResponse.json({
         ...updatedDb,
         images: JSON.parse(updatedDb.images),

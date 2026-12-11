@@ -1,52 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getVehiclesStore, setVehiclesStore, Vehicle, normalizeVehiclePrice } from '@/lib/data';
+import { getCachedServerVehicles, invalidateServerVehicles } from '@/lib/serverCache';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
-  try {
-    const dbVehicles = await prisma.vehicle.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-
-    if (dbVehicles && dbVehicles.length > 0) {
-      const formatted = await Promise.all(
-        dbVehicles.map(async (v) => {
-          let currentPrice = v.price;
-          // Auto-fix any vehicle with price < 1000 (e.g. 749 -> 749000)
-          if (currentPrice > 0 && currentPrice < 1000) {
-            currentPrice = currentPrice * 1000;
-            try {
-              await prisma.vehicle.update({
-                where: { id: v.id },
-                data: { price: currentPrice },
-              });
-            } catch (e) {
-              console.error('Auto fix price error:', e);
-            }
-          }
-          return {
-            ...v,
-            price: currentPrice,
-            images: JSON.parse(v.images || '[]'),
-            colors: JSON.parse(v.colors || '[]'),
-            features: JSON.parse(v.features || '[]'),
-          };
-        })
-      );
-      return NextResponse.json(formatted);
-    }
-  } catch (error) {
-    console.warn('Prisma DB fallback to in-memory store:', error);
-  }
-
-  const store = getVehiclesStore().map((v) => ({
-    ...v,
-    price: normalizeVehiclePrice(v.price),
-  }));
-  return NextResponse.json(store);
+  const vehicles = await getCachedServerVehicles();
+  return NextResponse.json(vehicles);
 }
 
 export async function POST(req: Request) {
@@ -89,6 +51,7 @@ export async function POST(req: Request) {
           features: JSON.stringify(newVehicleData.features),
         },
       });
+      invalidateServerVehicles();
       return NextResponse.json({
         ...createdDb,
         images: JSON.parse(createdDb.images),

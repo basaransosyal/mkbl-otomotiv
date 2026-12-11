@@ -60,6 +60,7 @@ export async function POST(req: Request) {
       const created = await prisma.gallerySlide.create({
         data: newSlideData,
       });
+      invalidateServerGallery();
       return NextResponse.json(created, { status: 201 });
     } catch (dbErr) {
       console.warn('Prisma gallery create error:', dbErr);

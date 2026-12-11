@@ -39,7 +39,7 @@ export default function Navbar() {
         setSettings((prev) => ({ ...prev, ...data }));
       }
     });
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -59,7 +59,7 @@ export default function Navbar() {
         setVehicles(data);
       }
     });
-  }, [pathname]);
+  }, []);
 
   // Only published vehicles appear in the public dropdown
   const publishedVehicles = vehicles.filter((v) => v.isPublished !== false);

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { invalidateServerPages } from '@/lib/serverCache';
 
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
@@ -32,6 +33,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       where: { id: params.id },
       data: updateData,
     });
+    invalidateServerPages();
 
     return NextResponse.json(updated);
   } catch (error) {

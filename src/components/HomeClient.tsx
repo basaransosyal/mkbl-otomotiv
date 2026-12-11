@@ -17,6 +17,7 @@ import Vehicle360Viewer from './Vehicle360Viewer';
 import VehicleGallerySlider from './VehicleGallerySlider';
 import { Vehicle, INITIAL_VEHICLES, GallerySlideItem } from '../lib/data';
 import { ISiteSettings } from '../lib/settings';
+import { primeClientVehiclesCache } from '../lib/clientCache';
 
 interface HomeCustomBlock {
   id: string;
@@ -46,6 +47,7 @@ export default function HomeClient({
   customBlocks = [],
   initialGallerySlides,
 }: HomeClientProps) {
+  primeClientVehiclesCache(initialVehicles);
   const [vehiclesList] = useState<Vehicle[]>(initialVehicles);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
   const [settings] = useState<ISiteSettings>(initialSettings);
@@ -179,6 +181,7 @@ export default function HomeClient({
                   </button>
                   <Link
                     href={`/models/${activeVehicle.id}`}
+                    prefetch={false}
                     className="w-full sm:w-auto bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-8 py-4 rounded-2xl border border-blue-500/30 transition-all text-center"
                   >
                     360° Modeli İncele

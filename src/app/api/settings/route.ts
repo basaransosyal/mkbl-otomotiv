@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSiteSettingsStore, setSiteSettingsStore, DEFAULT_SITE_SETTINGS } from '@/lib/settings';
 import { clearFuelServiceCache } from '@/lib/fuelService';
+import { getCachedServerSettings, invalidateServerSettings } from '@/lib/serverCache';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -58,29 +59,7 @@ const sanitizeBodyForPrisma = (body: Record<string, any>) => {
 
 export async function GET() {
   try {
-    let settings = await prisma.siteSettings.findUnique({
-      where: { id: 'default' },
-    });
-
-    if (!settings) {
-      try {
-        const createData = sanitizeBodyForPrisma(DEFAULT_SITE_SETTINGS as any);
-        settings = await prisma.siteSettings.create({
-          data: {
-            id: 'default',
-            ...createData,
-          },
-        });
-      } catch (err) {
-        console.warn('Create default siteSettings error:', err);
-      }
-    }
-
-    const merged = {
-      ...DEFAULT_SITE_SETTINGS,
-      ...(settings || {}),
-    };
-
+    const merged = await getCachedServerSettings();
     return NextResponse.json(merged, { headers: NO_CACHE_HEADERS });
   } catch (error) {
     console.log('Prisma fallback for GET /api/settings');
@@ -106,6 +85,7 @@ export async function PUT(req: Request) {
       });
       setSiteSettingsStore(updated);
       clearFuelServiceCache();
+      invalidateServerSettings();
       
       const merged = {
         ...DEFAULT_SITE_SETTINGS,

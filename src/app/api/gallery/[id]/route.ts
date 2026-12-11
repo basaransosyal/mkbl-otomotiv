@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getGallerySlidesStore, setGallerySlidesStore } from '@/lib/data';
+import { invalidateServerGallery } from '@/lib/serverCache';
 
 export async function PUT(
   req: Request,
@@ -24,6 +25,7 @@ export async function PUT(
           isPublished: body.isPublished !== undefined ? body.isPublished : undefined,
         },
       });
+      invalidateServerGallery();
       return NextResponse.json(updated);
     } catch (dbErr) {
       console.warn('Prisma update gallery slide fallback:', dbErr);

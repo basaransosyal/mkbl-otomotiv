@@ -4,8 +4,7 @@ import './globals.css';
 import TrackingScripts from '@/components/TrackingScripts';
 import AttributionTracker from '@/components/AttributionTracker';
 import PublicShell from '@/components/PublicShell';
-import { prisma } from '@/lib/prisma';
-import { DEFAULT_SITE_SETTINGS, ISiteSettings } from '@/lib/settings';
+import { getCachedServerSettings } from '@/lib/serverCache';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -95,17 +94,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  let mergedSettings: ISiteSettings = DEFAULT_SITE_SETTINGS;
-
-  try {
-    const settingsData = await prisma.siteSettings.findFirst();
-    if (settingsData) {
-      const serialized = JSON.parse(JSON.stringify(settingsData));
-      mergedSettings = { ...DEFAULT_SITE_SETTINGS, ...serialized };
-    }
-  } catch (e) {
-    console.error('Fetch settings error:', e);
-  }
+  const mergedSettings = await getCachedServerSettings();
 
   const jsonLd = {
     '@context': 'https://schema.org',

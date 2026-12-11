@@ -6,20 +6,18 @@ import Link from 'next/link';
 import { BatteryCharging, Gauge, Zap, Check, ChevronRight, Shield } from 'lucide-react';
 import TestDriveModal from '../../components/TestDriveModal';
 import { Vehicle, INITIAL_VEHICLES } from '../../lib/data';
+import { getClientVehicles } from '../../lib/clientCache';
 
 export default function ModelsPage() {
   const [vehicle, setVehicle] = useState<Vehicle>(INITIAL_VEHICLES[0]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    fetch('/api/vehicles')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setVehicle(data[0]);
-        }
-      })
-      .catch((err) => console.log('Fetch vehicles error:', err));
+    getClientVehicles().then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setVehicle(data[0]);
+      }
+    });
   }, []);
 
   return (

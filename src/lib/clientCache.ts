@@ -18,6 +18,13 @@ export function primeClientSettingsCache(settings: ISiteSettings) {
   }
 }
 
+export function primeClientVehiclesCache(vehicles: Vehicle[]) {
+  if (!vehiclesCache && Array.isArray(vehicles) && vehicles.length > 0) {
+    vehiclesCache = vehicles;
+    vehiclesFetchedAt = Date.now();
+  }
+}
+
 export function invalidateClientSettingsCache() {
   settingsCache = null;
   settingsPromise = null;
