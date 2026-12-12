@@ -1,44 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { INITIAL_GALLERY_SLIDES, getGallerySlidesStore, setGallerySlidesStore, GallerySlideItem } from '@/lib/data';
+import { getCachedServerGallery, invalidateServerGallery } from '@/lib/serverCache';
 
 export async function GET() {
-  try {
-    let slides = await prisma.gallerySlide.findMany({
-      orderBy: { order: 'asc' },
-    });
-
-    if (!slides || slides.length === 0) {
-      try {
-        await prisma.gallerySlide.createMany({
-          data: INITIAL_GALLERY_SLIDES.map((s) => ({
-            id: s.id,
-            vehicleId: s.vehicleId || 'karea-fit',
-            title: s.title,
-            subtitle: s.subtitle || '',
-            description: s.description || '',
-            tagText: s.tagText || 'Karea Özel Donanım',
-            imageUrl: s.imageUrl,
-            order: s.order,
-            isPublished: s.isPublished !== false,
-          })),
-        });
-        slides = await prisma.gallerySlide.findMany({
-          orderBy: { order: 'asc' },
-        });
-      } catch (err) {
-        console.warn('Create initial gallery slides error:', err);
-      }
-    }
-
-    if (slides && slides.length > 0) {
-      return NextResponse.json(slides);
-    }
-    return NextResponse.json(getGallerySlidesStore());
-  } catch (error) {
-    console.error('GET /api/gallery error:', error);
-    return NextResponse.json(getGallerySlidesStore());
-  }
+  const slides = await getCachedServerGallery();
+  return NextResponse.json(slides);
 }
 
 export async function POST(req: Request) {
